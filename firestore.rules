@@ -1,0 +1,21 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // アプリデータ（全員読み書き可 → 必要に応じて認証制限を追加）
+    match /app/{docId} {
+      allow read, write: if true;
+    }
+
+    // FCMトークン（端末自身が書き込み）
+    match /fcm_tokens/{tokenId} {
+      allow read, write: if true;
+    }
+
+    // 送信済み通知ログ（Cloud Functionsのみ書き込み → クライアントは読み取り不要）
+    match /sent_notifications/{notifId} {
+      allow read: if false;
+      allow write: if false; // Functions は Admin SDK なのでルール適用外
+    }
+  }
+}
